@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Бінарна класифікація: хто є Семеріков?</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Source+Sans+3:wght@400;600;700&display=swap');
+
+    :root {
+      --bg: #f0ede6;
+      --surface: #ffffff;
+      --text: #2a2520;
+      --text-secondary: #6b6157;
+      --accent: #b8860b;
+      --accent-light: #daa520;
+      --positive: #2e7d32;
+      --positive-bg: #e8f5e9;
+      --positive-border: #a5d6a7;
+      --negative: #c62828;
+      --negative-bg: #ffebee;
+      --negative-border: #ef9a9a;
+      --neutral: #5c6bc0;
+      --neutral-bg: #e8eaf6;
+      --neutral-border: #9fa8da;
+      --border: #d5cfc5;
+      --shadow: 0 2px 12px rgba(42, 37, 32, 0.08);
+      --shadow-hover: 0 4px 20px rgba(42, 37, 32, 0.12);
+      --radius: 6px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Source Sans 3', Georgia, serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 3rem;
+    }
+
+    /* ── Header ── */
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      padding-bottom: 2rem;
+      border-bottom: 2px solid var(--accent);
+      position: relative;
+    }
+
+    header::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 40px;
+      height: 4px;
+      background: var(--accent);
+    }
+
+    h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 700;
+      font-size: 2rem;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      color: var(--text-secondary);
+      font-size: 1.05rem;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    /* ── Sections ── */
+    section {
+      margin-bottom: 2rem;
+    }
+
+    h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 500;
+      font-size: 1.35rem;
+      margin-bottom: 1rem;
+      color: var(--text);
+      position: relative;
+      padding-left: 1rem;
+    }
+
+    h2::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0.15em;
+      width: 3px;
+      height: 1em;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      transition: box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-hover);
+    }
+
+    /* ── Figure ── */
+    figure {
+      margin-bottom: 2rem;
+    }
+
+    figure img {
+      width: 100%;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      display: block;
+    }
+
+    figcaption {
+      text-align: center;
+      margin-top: 0.75rem;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      font-style: italic;
+    }
+
+    /* ── Table ── */
+    .table-wrapper {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+
+    thead th {
+      background: var(--bg);
+      font-weight: 700;
+      text-align: left;
+      padding: 0.7rem 0.8rem;
+      border-bottom: 2px solid var(--accent);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 0.65rem 0.8rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: rgba(184, 134, 11, 0.04);
+    }
+
+    .label-positive {
+      color: var(--positive);
+      font-weight: 700;
+    }
+
+    .label-negative {
+      color: var(--negative);
+      font-weight: 700;
+    }
+
+    .chip {
+      display: inline-block;
+      padding: 0.15em 0.55em;
+      border-radius: 3px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .chip-yes {
+      background: var(--positive-bg);
+      color: var(--positive);
+      border: 1px solid var(--positive-border);
+    }
+
+    .chip-no {
+      background: var(--negative-bg);
+      color: var(--negative);
+      border: 1px solid var(--negative-border);
+    }
+
+    .chip-maybe {
+      background: var(--neutral-bg);
+      color: var(--neutral);
+      border: 1px solid var(--neutral-border);
+    }
+
+    .person-name {
+      font-weight: 600;
+    }
+
+    /* ── Formula card ── */
+    .formula-block {
+      background: #faf8f4;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 1.2rem 1.5rem;
+      margin: 1rem 0;
+      font-size: 1.05rem;
+      text-align: center;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      letter-spacing: 0.01em;
+    }
+
+    .weights-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 0.75rem;
+      margin: 1rem 0;
+    }
+
+    .weight-item {
+      background: #faf8f4;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.6rem 0.8rem;
+      text-align: center;
+    }
+
+    .weight-item .label {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .weight-item .value {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .verification {
+      margin-top: 1rem;
+    }
+
+    .verification-item {
+      padding: 0.5rem 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.92rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+    }
+
+    .verification-item:last-child {
+      border-bottom: none;
+    }
+
+    .verification-item code {
+      font-family: 'Source Sans 3', monospace;
+      background: #faf8f4;
+      padding: 0.1em 0.4em;
+      border-radius: 3px;
+      font-size: 0.88rem;
+    }
+
+    .interp {
+      margin-top: 1rem;
+      padding: 0.8rem 1rem;
+      background: rgba(184, 134, 11, 0.06);
+      border-radius: var(--radius);
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* ── Interactive form ── */
+    .form-grid {
+      display: grid;
+      gap: 1rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      font-weight: 600;
+      font-size: 0.88rem;
+      margin-bottom: 0.35rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .form-group input,
+    .form-group select {
+      font-family: 'Source Sans 3', Georgia, serif;
+      font-size: 1rem;
+      padding: 0.6rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .form-group select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b6157' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.8rem center;
+      padding-right: 2.2rem;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(184, 134, 11, 0.15);
+    }
+
+    .btn {
+      font-family: 'Source Sans 3', Georgia, serif;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      padding: 0.7rem 2rem;
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      background: var(--accent);
+      color: #fff;
+      transition: background 0.2s ease, transform 0.1s ease;
+      width: 100%;
+    }
+
+    .btn:hover {
+      background: var(--accent-light);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    /* ── Result ── */
+    #result {
+      margin-top: 1.2rem;
+      display: none;
+    }
+
+    #result.visible {
+      display: block;
+      animation: fadeSlide 0.3s ease;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-card {
+      border-radius: var(--radius);
+      padding: 1.2rem 1.5rem;
+      border: 1px solid;
+    }
+
+    .result-card.positive {
+      background: var(--positive-bg);
+      border-color: var(--positive-border);
+    }
+
+    .result-card.negative {
+      background: var(--negative-bg);
+      border-color: var(--negative-border);
+    }
+
+    .result-card.neutral {
+      background: var(--neutral-bg);
+      border-color: var(--neutral-border);
+    }
+
+    .result-name {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .result-computation {
+      font-size: 0.92rem;
+      margin-bottom: 0.4rem;
+      color: var(--text-secondary);
+    }
+
+    .result-computation code {
+      font-family: 'Source Sans 3', monospace;
+      background: rgba(255,255,255,0.6);
+      padding: 0.1em 0.4em;
+      border-radius: 3px;
+    }
+
+    .result-prediction {
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .result-prediction.positive { color: var(--positive); }
+    .result-prediction.negative { color: var(--negative); }
+    .result-prediction.neutral { color: var(--neutral); }
+
+    /* ── Footer ── */
+    footer {
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 560px) {
+      .container { padding: 1.2rem 1rem 2rem; }
+      h1 { font-size: 1.55rem; }
+      .form-row { grid-template-columns: 1fr; }
+      .weights-grid { grid-template-columns: repeat(2, 1fr); }
+      .verification-item { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Header -->
+    <header>
+      <h1>Бінарна класифікація: хто є Семеріков?</h1>
+      <p>Лінійний класифікатор на основі візуальних ознак із відеодзвінка. Три ознаки, три зразки, одна розділяюча гіперплощина.</p>
+    </header>
+
+    <!-- Reference image -->
+    <section>
+      <h2>Вихідне зображення</h2>
+      <figure>
+        <img src="data/Screenshot from 2026-03-18 14-09-05.png"
+             alt="Скріншот відеодзвінка з трьома учасниками">
+        <figcaption>Учасники відеодзвінка: Sergey Semerikov, Анатолій Симоненко, Павло Стецун</figcaption>
+      </figure>
+    </section>
+
+    <!-- Training data -->
+    <section>
+      <h2>Навчальні дані</h2>
+      <div class="card">
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Особа</th>
+                <th>x₁ — Кучерявість</th>
+                <th>x₂ — Вуса</th>
+                <th>x₃ — Чорна футболка</th>
+                <th>y</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="person-name">Семеріков</td>
+                <td><span class="chip chip-yes">1 — є</span></td>
+                <td><span class="chip chip-yes">1 — є</span></td>
+                <td><span class="chip chip-yes">1 — є</span></td>
+                <td><span class="label-positive">+1 (так)</span></td>
+              </tr>
+              <tr>
+                <td class="person-name">Симоненко</td>
+                <td><span class="chip chip-no">−1 — немає</span></td>
+                <td><span class="chip chip-no">−1 — немає</span></td>
+                <td><span class="chip chip-no">−1 — немає</span></td>
+                <td><span class="label-negative">−1 (ні)</span></td>
+              </tr>
+              <tr>
+                <td class="person-name">Стецун</td>
+                <td><span class="chip chip-no">−1 — немає</span></td>
+                <td><span class="chip chip-no">−1 — немає</span></td>
+                <td><span class="chip chip-yes">1 — є</span></td>
+                <td><span class="label-negative">−1 (ні)</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Model description -->
+    <section>
+      <h2>Модель</h2>
+      <div class="card">
+        <p style="margin-bottom: 0.8rem;">Загальна форма лінійного класифікатора:</p>
+        <div class="formula-block">
+          f(x) = sign(w₁·x₁ + w₂·x₂ + w₃·x₃ + b)
+        </div>
+
+        <p style="margin: 1rem 0 0.5rem; font-weight: 600;">Знайдені ваги:</p>
+        <div class="weights-grid">
+          <div class="weight-item">
+            <div class="label">w₁ (кучерявість)</div>
+            <div class="value">2</div>
+          </div>
+          <div class="weight-item">
+            <div class="label">w₂ (вуса)</div>
+            <div class="value">1</div>
+          </div>
+          <div class="weight-item">
+            <div class="label">w₃ (футболка)</div>
+            <div class="value">−2</div>
+          </div>
+          <div class="weight-item">
+            <div class="label">b (зсув)</div>
+            <div class="value">0</div>
+          </div>
+        </div>
+
+        <div class="formula-block">
+          f(x) = sign(2x₁ + x₂ − 2x₃)
+        </div>
+
+        <p style="margin-top: 1rem; font-weight: 600;">Перевірка на навчальних даних:</p>
+        <div class="verification">
+          <div class="verification-item">
+            <span class="person-name">Семеріков (1, 1, 1):</span>
+            <span><code>2·1 + 1·1 − 2·1 = 1</code> → <span class="label-positive">sign(1) = +1 ✓</span></span>
+          </div>
+          <div class="verification-item">
+            <span class="person-name">Симоненко (−1, −1, −1):</span>
+            <span><code>2·(−1) + 1·(−1) − 2·(−1) = −1</code> → <span class="label-negative">sign(−1) = −1 ✓</span></span>
+          </div>
+          <div class="verification-item">
+            <span class="person-name">Стецун (−1, −1, 1):</span>
+            <span><code>2·(−1) + 1·(−1) − 2·1 = −5</code> → <span class="label-negative">sign(−5) = −1 ✓</span></span>
+          </div>
+        </div>
+
+        <div class="interp">
+          <strong>Інтерпретація ваг:</strong> кучерявість волосся (w₁=2) та відсутність чорної футболки (w₃=−2) мають найбільший вплив. Вуса (w₂=1) — додаткова ознака. Модель вірно класифікує всі 3 зразки.
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive classifier -->
+    <section>
+      <h2>Інтерактивний класифікатор</h2>
+      <div class="card">
+        <p style="margin-bottom: 1rem; color: var(--text-secondary);">Введіть ознаки нової особи, щоб визначити, чи відповідає вона профілю Семерікова.</p>
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label for="personName">Ім'я особи</label>
+            <input type="text" id="personName" placeholder="Наприклад: Іванов">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="x1">x₁ — Кучерявість</label>
+              <select id="x1">
+                <option value="1">1 — є</option>
+                <option value="0">0 — не впевнений</option>
+                <option value="-1">−1 — немає</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="x2">x₂ — Вуса</label>
+              <select id="x2">
+                <option value="1">1 — є</option>
+                <option value="-1" selected>−1 — немає</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="x3">x₃ — Чорна футболка</label>
+              <select id="x3">
+                <option value="1">1 — є</option>
+                <option value="0">0 — не впевнений</option>
+                <option value="-1">−1 — немає</option>
+              </select>
+            </div>
+            <div class="form-group" style="display: flex; justify-content: flex-end;">
+              <label>&nbsp;</label>
+              <button class="btn" onclick="classify()">Класифікувати</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="result">
+          <div id="resultCard" class="result-card">
+            <div id="resultName" class="result-name"></div>
+            <div id="resultComputation" class="result-computation"></div>
+            <div id="resultPrediction" class="result-prediction"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      POCT23 — бінарна класифікація, 2026
+    </footer>
+
+  </div>
+
+  <script>
+    function classify() {
+      var w1 = 2, w2 = 1, w3 = -2, b = 0;
+
+      var x1 = parseInt(document.getElementById('x1').value);
+      var x2 = parseInt(document.getElementById('x2').value);
+      var x3 = parseInt(document.getElementById('x3').value);
+      var name = document.getElementById('personName').value.trim() || 'Невідома особа';
+
+      var score = w1 * x1 + w2 * x2 + w3 * x3 + b;
+
+      var computation = 'w\u2081\u00b7x\u2081 + w\u2082\u00b7x\u2082 + w\u2083\u00b7x\u2083 + b = '
+        + '2\u00b7(' + x1 + ') + 1\u00b7(' + x2 + ') + (\u22122)\u00b7(' + x3 + ') + 0 = ' + score;
+
+      var prediction, cssClass;
+      if (score > 0) {
+        prediction = 'sign(' + score + ') = +1 \u2014 \u0446\u0435 \u0421\u0435\u043c\u0435\u0440\u0456\u043a\u043e\u0432';
+        cssClass = 'positive';
+      } else if (score < 0) {
+        prediction = 'sign(' + score + ') = \u22121 \u2014 \u0446\u0435 \u043d\u0435 \u0421\u0435\u043c\u0435\u0440\u0456\u043a\u043e\u0432';
+        cssClass = 'negative';
+      } else {
+        prediction = 'score = 0 \u2014 \u043c\u043e\u0434\u0435\u043b\u044c \u043d\u0435 \u043c\u043e\u0436\u0435 \u0432\u0438\u0437\u043d\u0430\u0447\u0438\u0442\u0438';
+        cssClass = 'neutral';
+      }
+
+      var resultEl = document.getElementById('result');
+      var cardEl = document.getElementById('resultCard');
+      var nameEl = document.getElementById('resultName');
+      var compEl = document.getElementById('resultComputation');
+      var predEl = document.getElementById('resultPrediction');
+
+      nameEl.textContent = name;
+
+      // Safe DOM construction — no innerHTML
+      compEl.textContent = '';
+      var codeEl = document.createElement('code');
+      codeEl.textContent = computation;
+      compEl.appendChild(codeEl);
+
+      predEl.textContent = prediction;
+      predEl.className = 'result-prediction ' + cssClass;
+      cardEl.className = 'result-card ' + cssClass;
+
+      resultEl.classList.remove('visible');
+      void resultEl.offsetWidth;
+      resultEl.classList.add('visible');
+    }
+
+    document.getElementById('personName').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') classify();
+    });
+  </script>
+</body>
+</html>
