@@ -506,23 +506,23 @@
             <tbody>
               <tr>
                 <td class="person-name">Семеріков</td>
-                <td><span class="chip chip-yes">1 — є</span></td>
-                <td><span class="chip chip-yes">1 — є</span></td>
-                <td><span class="chip chip-yes">1 — є</span></td>
+                <td><span class="chip chip-maybe">0 — не впевнений</span></td>
+                <td><span class="chip chip-no">−1 — немає</span></td>
+                <td><span class="chip chip-no">−1 — немає</span></td>
                 <td><span class="label-positive">+1 (так)</span></td>
               </tr>
               <tr>
                 <td class="person-name">Симоненко</td>
+                <td><span class="chip chip-yes">1 — є</span></td>
                 <td><span class="chip chip-no">−1 — немає</span></td>
-                <td><span class="chip chip-no">−1 — немає</span></td>
-                <td><span class="chip chip-no">−1 — немає</span></td>
+                <td><span class="chip chip-yes">1 — є</span></td>
                 <td><span class="label-negative">−1 (ні)</span></td>
               </tr>
               <tr>
                 <td class="person-name">Стецун</td>
                 <td><span class="chip chip-no">−1 — немає</span></td>
-                <td><span class="chip chip-no">−1 — немає</span></td>
                 <td><span class="chip chip-yes">1 — є</span></td>
+                <td><span class="chip chip-maybe">0 — не впевнений</span></td>
                 <td><span class="label-negative">−1 (ні)</span></td>
               </tr>
             </tbody>
@@ -567,16 +567,16 @@
         <p style="margin-top: 1rem; font-weight: 600;">Перевірка на навчальних даних:</p>
         <div class="verification">
           <div class="verification-item">
-            <span class="person-name">Семеріков (1, 1, 1):</span>
-            <span><code>2·1 + 1·1 − 2·1 = 1</code> → <span class="label-positive">sign(1) = +1 ✓</span></span>
+            <span class="person-name">Семеріков (0, −1, −1):</span>
+            <span><code>2·0 + 1·(−1) − 2·(−1) = 1</code> → <span class="label-positive">sign(1) = +1 ✓</span></span>
           </div>
           <div class="verification-item">
-            <span class="person-name">Симоненко (−1, −1, −1):</span>
-            <span><code>2·(−1) + 1·(−1) − 2·(−1) = −1</code> → <span class="label-negative">sign(−1) = −1 ✓</span></span>
+            <span class="person-name">Симоненко (1, −1, 1):</span>
+            <span><code>2·1 + 1·(−1) − 2·1 = −1</code> → <span class="label-negative">sign(−1) = −1 ✓</span></span>
           </div>
           <div class="verification-item">
-            <span class="person-name">Стецун (−1, −1, 1):</span>
-            <span><code>2·(−1) + 1·(−1) − 2·1 = −5</code> → <span class="label-negative">sign(−5) = −1 ✓</span></span>
+            <span class="person-name">Стецун (−1, 1, 0):</span>
+            <span><code>2·(−1) + 1·1 − 2·0 = −1</code> → <span class="label-negative">sign(−1) = −1 ✓</span></span>
           </div>
         </div>
 
